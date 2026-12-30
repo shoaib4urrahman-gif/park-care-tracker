@@ -48,7 +48,7 @@ def create_app(instance_path=None):
     app.cli.add_command(create_user)
     with app.app_context():
        get_db().executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
-    create_hosted_accounts()
+       create_hosted_accounts()
 
 def local_secret(path):
     try:
