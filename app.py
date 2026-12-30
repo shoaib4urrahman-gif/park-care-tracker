@@ -47,9 +47,8 @@ def create_app(instance_path=None):
     app.register_error_handler(413, photo_too_large)
     app.cli.add_command(create_user)
     with app.app_context():
-        get_db().executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
-    return app
-
+       get_db().executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
+    create_hosted_accounts()
 
 def local_secret(path):
     try:
@@ -157,6 +156,33 @@ def create_user(username, role, password):
     except ValueError as error:
         raise click.ClickException(str(error)) from error
     click.echo(f"Created {role} account for {username}.")
+
+def create_hosted_accounts():
+    accounts = [
+        ("PARK_CARE_ADMIN_USERNAME", "PARK_CARE_ADMIN_PASSWORD", "admin"),
+        ("PARK_CARE_STAFF_USERNAME", "PARK_CARE_STAFF_PASSWORD", "staff"),
+    ]
+
+    for user_key, pass_key, role in accounts:
+        username = os.environ.get(user_key, "").strip()
+        password = os.environ.get(pass_key, "")
+
+        if not username and not password:
+            continue
+
+        if not username or not password:
+            raise RuntimeError(f"Both {user_key} and {pass_key} are required.")
+
+        existing = get_db().execute(
+            "SELECT role FROM users WHERE username = ?", (username,)
+        ).fetchone()
+
+        if existing:
+            if existing["role"] != role:
+                raise RuntimeError(f"Username {username} already has a different role.")
+            continue
+
+        insert_user(username, password, role)
 
 
 def home():
