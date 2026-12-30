@@ -22,7 +22,6 @@ NEXT_STATUS = {"Assigned": "In Progress", "In Progress": "Resolved"}
 MAX_PHOTO = 5 * 1024 * 1024
 COMPLAINT_ID = re.compile(r"PK-[A-F0-9]{16}")
 
-
 def create_app(instance_path=None):
     app = Flask(__name__, instance_path=instance_path)
     instance = Path(app.instance_path)
@@ -49,6 +48,7 @@ def create_app(instance_path=None):
     with app.app_context():
        get_db().executescript(Path(__file__).with_name("schema.sql").read_text(encoding="utf-8"))
        create_hosted_accounts()
+    return app  
 
 def local_secret(path):
     try:
