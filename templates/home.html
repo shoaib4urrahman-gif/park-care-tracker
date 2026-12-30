@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Report a park maintenance issue</h1>
+    <p>Tell the maintenance team about broken equipment, overflowing bins, faulty lights, or other problems in a public park or garden.</p>
+    {% if not g.user %}
+      <div class="actions">
+        <a class="button on-green" href="{{ url_for('register') }}">Create a citizen account</a>
+        <a class="hero-link" href="{{ url_for('login') }}">Sign in to report</a>
+      </div>
+    {% elif g.user.role == 'citizen' %}
+      <a class="button on-green" href="{{ url_for('report') }}">Report an issue</a>
+    {% else %}
+      <a class="button on-green" href="{{ url_for('dashboard') }}">Open dashboard</a>
+    {% endif %}
+  </div>
+  <div class="hero-track">
+    <h2>Find your complaint</h2>
+    <form action="{{ url_for('track') }}">
+      <label for="home-id">Complaint ID</label>
+      <input id="home-id" name="id" placeholder="PK-…" maxlength="19" required>
+      <button type="submit">Track complaint</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

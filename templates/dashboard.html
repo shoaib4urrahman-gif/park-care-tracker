@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "components.html" import status_badge %}
+{% block title %}Dashboard · Park Care Tracker{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <h1>{{ {'admin': 'Manage complaints', 'staff': 'Assigned work', 'citizen': 'My complaints'}[g.user.role] }}</h1>
+    <p class="muted">Signed in as {{ g.user.username }}</p>
+  </div>
+  {% if g.user.role == 'citizen' %}
+    <a class="button" href="{{ url_for('report') }}">Report an issue</a>
+  {% elif g.user.role == 'admin' %}
+    <a class="button secondary" href="{{ url_for('reports') }}">View reports</a>
+  {% endif %}
+</div>
+{% if g.user.role == 'admin' %}
+  <form class="panel filters" aria-label="Complaint filters">
+    <div><label for="park">Park name</label><input id="park" name="park" maxlength="100" value="{{ filters.park }}"></div>
+    {% for key, items in [('category', categories), ('priority', priorities), ('status', statuses)] %}
+      <div>
+        <label for="{{ key }}">{{ key|capitalize }}</label>
+        <select id="{{ key }}" name="{{ key }}">
+          <option value="">All</option>
+          {% for item in items %}
+            <option {% if filters[key] == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    {% endfor %}
+    <div class="actions">
+      <button type="submit">Filter</button><a href="{{ url_for('dashboard') }}">Clear</a>
+    </div>
+  </form>
+{% endif %}
+{% if complaints %}
+  <ul class="complaints">
+    {% for item in complaints %}
+      <li class="panel complaint-row">
+        <div>
+          <a class="row-title" href="{{ url_for('detail', complaint_id=item.id) }}">{{ item.park }}</a>
+          <p>{{ item.category }} · <span class="identifier">{{ item.id }}</span></p>
+        </div>
+        <div class="row-status">
+          {% if item.merged_into %}<span class="badge">Merged</span>{% else %}{{ status_badge(item.status) }}{% endif %}
+          {% if g.user.role != 'citizen' %}<span>{{ item.priority }} priority</span>{% endif %}
+          {% if item.assignee and g.user.role == 'admin' %}<span>{{ item.assignee }}</span>{% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="panel empty">{{ {'admin': 'No complaints match these filters.', 'staff': 'No complaints are assigned to you.', 'citizen': 'You haven’t submitted any complaints yet.'}[g.user.role] }}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Report an issue · Park Care Tracker{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Report an issue</h1>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label for="park">Park or garden name</label>
+    <input id="park" name="park" required maxlength="100" value="{{ request.form.get('park', '') }}">
+    <label for="location">Location in the park</label>
+    <input id="location" name="location" placeholder="Near the east entrance" required maxlength="160" value="{{ request.form.get('location', '') }}">
+    <label for="category">Category</label>
+    <select id="category" name="category" required>
+      <option value="">Choose a category</option>
+      {% for item in categories %}
+        <option {% if request.form.get('category') == item %}selected{% endif %}>{{ item }}</option>
+      {% endfor %}
+    </select>
+    <label for="description">What needs fixing?</label>
+    <textarea id="description" name="description" rows="4" required minlength="10" maxlength="1500">{{ request.form.get('description', '') }}</textarea>
+    <label for="photo">Photo <span class="muted">(optional)</span></label>
+    <p class="help" id="photo-help">JPEG, PNG or WebP, up to 5 MB.</p>
+    <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help">
+    <button type="submit">Submit complaint</button>
+  </form>
+</section>
+{% endblock %}

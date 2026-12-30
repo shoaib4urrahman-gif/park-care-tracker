@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "components.html" import status_badge, status_history %}
+{% block title %}Track complaint · Park Care Tracker{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Track a complaint</h1>
+  <form class="panel" action="{{ url_for('track') }}">
+    <label for="lookup">Complaint ID</label>
+    <div class="actions lookup">
+      <input id="lookup" name="id" value="{{ lookup }}" placeholder="PK-…" maxlength="19" required>
+      <button type="submit">Track complaint</button>
+    </div>
+  </form>
+  {% if complaint %}
+    <section class="panel">
+      {% if complaint.id != lookup %}
+        <p class="notice">Complaint <strong>{{ lookup }}</strong> was merged into <strong>{{ complaint.id }}</strong>.</p>
+      {% endif %}
+      <p class="identifier">{{ complaint.id }}</p>
+      <h2>{{ complaint.park }}</h2>
+      <p>{{ complaint.category }} · {{ status_badge(complaint.status) }}</p>
+      <h3>Status history</h3>
+      {{ status_history(timeline) }}
+    </section>
+  {% elif lookup %}
+    <p class="notice error" role="alert">No complaint found. Check the ID you received when you submitted it.</p>
+  {% endif %}
+</div>
+{% endblock %}

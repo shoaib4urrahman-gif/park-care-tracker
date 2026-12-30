@@ -1,0 +1,14 @@
+{% macro status_badge(value) %}
+  <span class="badge status-{{ value|lower|replace(' ', '-') }}">{{ value }}</span>
+{% endmacro %}
+
+{% macro status_history(timeline) %}
+  <ol class="timeline">
+    {% for item in timeline %}
+      <li>
+        <div class="history-heading"><strong>{{ item.status }}</strong><time datetime="{{ item.recorded_at|replace(' ', 'T') }}Z">{{ item.recorded_at[:16] }} UTC</time></div>
+        <p class="preserve">{{ item.remark }}</p>
+      </li>
+    {% endfor %}
+  </ol>
+{% endmacro %}

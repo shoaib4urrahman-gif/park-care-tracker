@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Maintenance reports · Park Care Tracker{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('dashboard') }}">← Back to dashboard</a>
+<h1>Maintenance reports</h1>
+<p class="muted">Merged duplicates are excluded from the totals.</p>
+<dl class="metrics">
+  <div class="panel"><dt>Total complaints</dt><dd>{{ totals.total }}</dd></div>
+  <div class="panel"><dt>Resolved complaints</dt><dd>{{ totals.resolved }}</dd></div>
+  <div class="panel"><dt>Average time to resolve</dt><dd>{{ ('%.2f hours'|format(totals.hours)) if totals.hours is not none else '—' }}</dd></div>
+</dl>
+<section class="panel">
+  <h2>Complaints by category</h2>
+  {% if groups %}
+    <table>
+      <thead><tr><th scope="col">Category</th><th scope="col">Total</th><th scope="col">Resolved</th></tr></thead>
+      <tbody>
+        {% for group in groups %}
+          <tr><th scope="row">{{ group.category }}</th><td>{{ group.total }}</td><td>{{ group.resolved }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}<p class="muted">No complaints have been submitted yet.</p>{% endif %}
+</section>
+{% endblock %}
